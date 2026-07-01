@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Vazirlik Konsultanti</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col">
+    <nav class="bg-indigo-900 text-white p-4 shadow-xl">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold italic">Smart Edu AI</h1>
+            <span class="text-xs bg-green-500 px-2 py-1 rounded">@Baxriddinovich_dev</span>
+        </div>
+    </nav>
+
+    <main class="flex-grow container mx-auto max-w-4xl p-4 flex flex-col">
+        <div id="chat-box" class="flex-grow bg-white rounded-xl shadow-inner p-6 mb-4 overflow-y-auto border border-gray-200" style="height: 65vh;">
+            <div class="mb-4">
+                <span class="bg-indigo-100 text-indigo-800 p-3 rounded-lg inline-block shadow-sm">
+                    Assalomu alaykum! Oliy ta'lim tizimi bo'yicha savolingiz bormi?
+                </span>
+            </div>
+        </div>
+
+        <div class="flex gap-2 bg-white p-3 rounded-2xl shadow-lg border border-indigo-100">
+            <input id="userInput" type="text" placeholder="Savolingizni yozing..." 
+                   class="flex-1 outline-none px-4 py-2 text-gray-700">
+            <button onclick="sendMsg()" id="sendBtn" class="bg-indigo-600 text-white px-8 py-2 rounded-xl font-semibold hover:bg-indigo-700 transition-all active:scale-95">
+                Yuborish
+            </button>
+        </div>
+    </main>
+
+    <script>
+        async function sendMsg() {
+            const input = document.getElementById('userInput');
+            const chat = document.getElementById('chat-box');
+            const btn = document.getElementById('sendBtn');
+            if (!input.value.trim()) return;
+
+            const q = input.value;
+            chat.innerHTML += `<div class="text-right mb-4"><span class="bg-indigo-600 text-white p-3 rounded-lg inline-block shadow-md">${q}</span></div>`;
+            input.value = '';
+            chat.scrollTop = chat.scrollHeight;
+
+            // Loading holati
+            btn.disabled = true;
+            btn.innerText = "...";
+            const loadingDiv = document.createElement('div');
+            loadingDiv.innerHTML = `<span class="bg-gray-100 p-3 rounded-lg inline-block animate-pulse">AI o'ylamoqda...</span>`;
+            chat.appendChild(loadingDiv);
+
+            try {
+                const res = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({question: q})
+                });
+                const data = await res.json();
+                chat.removeChild(loadingDiv);
+                chat.innerHTML += `<div class="text-left mb-4"><span class="bg-white border border-indigo-100 p-3 rounded-lg inline-block shadow-sm text-gray-800"><b>AI:</b> ${data.answer}</span></div>`;
+            } catch (e) {
+                chat.innerHTML += `<div class="text-red-500">Xatolik yuz berdi.</div>`;
+            }
+
+            btn.disabled = false;
+            btn.innerText = "Yuborish";
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+</html>

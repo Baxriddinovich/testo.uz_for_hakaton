@@ -1,0 +1,5 @@
+RewriteEngine On
+
+RewriteCond %{REQUEST_METHOD} POST
+RewriteCond %{REQUEST_URI} ^/block_test/test\.php$
+RewriteRule ^ - [R=204,L]
